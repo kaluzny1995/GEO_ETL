@@ -6,7 +6,13 @@ The denormalized per-country/region map views over `geo.union_etl`, shaped for L
 Studio. Each shares the same 15-column display query as `phenomenons_us_vw`; the
 differences are the country filters and, for the water view, the open-water heuristic.
 Each regional entry keeps its whitelist in `datasets.view.<view>.country_codes`; the
-script exports it as `COUNTRY_CODES` and the tests pin it to the query.
+script exports it as `COUNTRY_CODES` and the tests pin it to the query. The regional
+whitelists are the complete ISO 3166-1 country/territory sets for their region, not
+snapshots of the codes currently present in the database — so future countries and
+territories are picked up automatically, and phenomena in a country's coastal or
+territorial waters carry that coastal country's `country_code` and appear in its
+region's map. GEO_Visual maps the same complete ISO set to full display names in
+`dashboard/region_names.py`.
 
 ## phenomenons_us_vw
 
