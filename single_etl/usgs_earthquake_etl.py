@@ -1,13 +1,16 @@
 """USGS earthquakes → ``geo.usgs_earthquake_etl`` (canonical event structure).
 
 Reads the typed plain table ``geo.usgs_earthquake`` and writes every seismic
-event into ``geo.usgs_earthquake_etl`` using the schema from
+event whose standardized magnitude is at least ``_cfg.min_magnitude`` Mw into
+``geo.usgs_earthquake_etl`` using the schema from
 ``model/etl/event_etl.py``, so it can be merged with the other ``*_etl``
-tables. The country is parsed from the ``place`` suffix on the driver-free
-path (US state sets + the name→ISO map below); only places neither can
-answer fall back to the ``geocode_country``/``geocode_state`` columns
-stamped into the CSVs at download time (through GEO_Download's
-``data/reverse_geocode.csv``). No reverse-geocoding API is called here.
+tables. Lower-magnitude earthquakes are filtered out at this ETL table level
+rather than in downstream views or the dashboard. The country is parsed from
+the ``place`` suffix on the driver-free path (US state sets + the name→ISO
+map below); only places neither can answer fall back to the
+``geocode_country``/``geocode_state`` columns stamped into the CSVs at
+download time (through GEO_Download's ``data/reverse_geocode.csv``). No
+reverse-geocoding API is called here.
 
 Run::
 
@@ -155,6 +158,17 @@ def _event_subcategory() -> Column:
     return F.coalesce(F.when(event_type != "", event_type), F.lit("other"))
 
 
+def _magnitude() -> tuple[Column, Column]:
+    """Return the standardized magnitude value and unit columns.
+
+    ``mag`` is passed raw to :func:`standardized_metric`: a missing magnitude
+    must stay missing through the Mw* conversion before falling back to ``0``
+    (coalescing first would fabricate 1.005 for ``ml``).
+    """
+    metric_value, metric_unit = standardized_metric(F.lit(_cfg.metric_name), F.col("mag"), F.col("mag_type"))
+    return F.coalesce(metric_value, F.lit(0.0)), metric_unit
+
+
 def _other_metrics() -> Column:
     """Depth and station count with their unit keys as a JSON object string.
 
@@ -189,21 +203,20 @@ class UsgsEarthquakeEtlScript(SingleEtlScript):
         One row per seismic event: the epicentre and origin time place the
         rupture, the magnitude (with its ``magType``) measures it, and the
         ``place`` suffix supplies the country unless the stamped geocode
-        columns have to.
+        columns have to. Events whose standardized magnitude is below
+        ``_cfg.min_magnitude`` are excluded from the target table.
 
         Args:
             df: Rows read from :attr:`SOURCE_TABLE`.
 
         Returns:
-            The DataFrame in :attr:`TARGET_TABLE` column order.
+            The DataFrame in :attr:`TARGET_TABLE` column order, filtered to
+            magnitudes at or above the configured minimum.
         """
         suffix = _place_suffix()
-        # ``mag`` is passed raw: a missing magnitude must stay missing through
-        # the Mw* conversion (coalescing first would fabricate 1.005 for ``ml``).
-        metric_value, metric_unit = standardized_metric(F.lit(_cfg.metric_name), F.col("mag"), F.col("mag_type"))
-        metric_value = F.coalesce(metric_value, F.lit(0.0))
+        metric_value, metric_unit = _magnitude()
 
-        return df.select(
+        converted = df.select(
             F.lit(_cfg.source_name).alias("source_name"),
             F.col("net").alias("subsource_name"),
             _event_name(_country_name(suffix, F.col("geocode_country"))).alias("event_name"),
@@ -226,3 +239,4 @@ class UsgsEarthquakeEtlScript(SingleEtlScript):
             F.lit(None).cast("double").alias("last_longitude"),
             F.col(self.FILE_DATE_COL),
         )
+        return converted.filter(F.col("metric_value") >= F.lit(_cfg.min_magnitude))

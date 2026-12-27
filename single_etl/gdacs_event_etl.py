@@ -3,9 +3,13 @@
 Reads the typed plain table ``geo.gdacs_event`` and writes every event
 snapshot into ``geo.gdacs_event_etl`` using the schema from
 ``model/etl/event_etl.py``, so it can be merged with the other ``*_etl``
-tables. The source states an ISO 3166-1 alpha-3 ``country_code``, which the
-script translates to alpha-2 (`_cfg.country_code_map` — the codes GDACS uses
-today; anything the map does not know falls through to the stamped
+tables. Earthquake rows whose standardized magnitude is below
+``_cfg.min_earthquake_magnitude`` Mw are filtered out at this ETL table level;
+lower severities of the other categories (for example GDACS's ``0``
+"not defined" floods and eruptions) are never filtered. The source states an
+ISO 3166-1 alpha-3 ``country_code``, which the script translates to alpha-2
+(`_cfg.country_code_map` — the codes GDACS uses today; anything the map does
+not know falls through to the stamped
 ``geocode_country`` column). The subdivision is the stamped ``geocode_state``
 column; both geocode columns are written into the CSVs at download time
 (through GEO_Download's ``data/reverse_geocode.csv``). Blank and unknown
@@ -171,12 +175,13 @@ class GdacsEventEtlScript(SingleEtlScript):
             df: Rows read from :attr:`SOURCE_TABLE`.
 
         Returns:
-            The DataFrame in :attr:`TARGET_TABLE` column order.
+            The DataFrame in :attr:`TARGET_TABLE` column order, with
+            earthquakes below the configured minimum magnitude excluded.
         """
         category = _event_category()
         metric_value, metric_unit = standardized_metric(_metric_name(category), _metric_value(), _metric_unit())
 
-        return df.select(
+        converted = df.select(
             F.lit(_cfg.source_name).alias("source_name"),
             F.col("source").alias("subsource_name"),
             F.col("event_name"),
@@ -199,3 +204,7 @@ class GdacsEventEtlScript(SingleEtlScript):
             F.lit(None).cast("double").alias("last_longitude"),
             F.col(self.FILE_DATE_COL),
         )
+        small_earthquake = (F.col("event_category") == F.lit("earthquake")) & (
+            F.col("metric_value") < F.lit(_cfg.min_earthquake_magnitude)
+        )
+        return converted.filter(~F.coalesce(small_earthquake, F.lit(False)))

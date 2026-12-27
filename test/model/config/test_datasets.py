@@ -13,6 +13,7 @@ from model.config.datasets import (
     PredictionConfig,
     UnionEtlConfig,
     UploadDatasetConfig,
+    UsgsEarthquakeEtlConfig,
     UsgsVolcanoEtlConfig,
     ViewDatasetConfig,
     load_dataset,
@@ -248,6 +249,13 @@ class TestProjectConfig:
         assert "GL" not in cs_amer.country_codes
         assert "GL" not in cs_amer.query
         assert len(cs_amer.country_codes) == 54
+
+    def test_project_earthquake_magnitude_thresholds(self):
+        usgs = load_dataset("/x/usgs_earthquake_etl.py", "single_etl", UsgsEarthquakeEtlConfig)
+        gdacs = load_dataset("/x/gdacs_event_etl.py", "single_etl", GdacsEventEtlConfig)
+
+        assert usgs.min_magnitude == 4.0
+        assert gdacs.min_earthquake_magnitude == 4.0
 
     def test_project_config_sections_load(self):
         for key, cfg in {

@@ -12,7 +12,9 @@ snapshots of the codes currently present in the database — so future countries
 territories are picked up automatically, and phenomena in a country's coastal or
 territorial waters carry that coastal country's `country_code` and appear in its
 region's map. GEO_Visual maps the same complete ISO set to full display names in
-`dashboard/region_names.py`.
+`dashboard/region_names.py`. Earthquake rows below **4 Mw** are excluded upstream at
+the ETL-table level (`usgs_earthquake_etl` / `gdacs_event_etl`), so none of these
+views contain lower-magnitude earthquakes.
 
 ## phenomenons_us_vw
 

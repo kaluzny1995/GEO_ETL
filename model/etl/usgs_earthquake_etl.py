@@ -38,7 +38,8 @@ class UsgsEarthquakeEtl(EventEtl):
       (``0.67 * (value + 1.5)`` below 4.0 for ``ML``/``MD``, below 3.0 for
       ``mb``/``Mn``) and then relabelled ``Mw``; ``mh`` (USGS equation ``N/A``)
       and ``mun`` (unknown magnitude) have no published conversion and keep
-      their own scale label.
+      their own scale label. Rows whose standardized ``metric_value`` is below
+      the configured ``min_magnitude`` (4.0 Mw) are dropped from the table.
     * ``other_metrics`` — ``{"depth", "depth_unit": "km", "nst",
       "nst_unit": "stations"}``; the ``nst`` keys are omitted when the
       network reports no station count.

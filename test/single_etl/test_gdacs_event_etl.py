@@ -94,6 +94,45 @@ class TestConvert:
         assert row.event_category == "storm"
         assert row.event_subcategory == expected_subcategory
 
+    @pytest.mark.parametrize(
+        ("severity", "kept"),
+        [
+            pytest.param(3.99, False, id="below-4"),
+            pytest.param(4.0, True, id="at-4"),
+            pytest.param(4.5, True, id="above-4"),
+        ],
+    )
+    def test_earthquakes_below_the_minimum_magnitude_are_filtered_out(self, spark_session, severity, kept):
+        """GDACS earthquake rows below 4 Mw never reach the ETL table."""
+        rows = _convert(
+            spark_session,
+            _source_row(
+                event_type="EQ",
+                event_name="Earthquake in Colombia",
+                severity=severity,
+                severity_text=f"Magnitude {severity}M, Depth:10km",
+                severity_unit="M",
+            ),
+        )
+
+        assert bool(rows) is kept
+
+    def test_low_severity_non_earthquake_rows_are_kept(self, spark_session):
+        """The earthquake threshold only filters earthquake rows."""
+        rows = _convert(
+            spark_session,
+            _source_row(
+                event_type="VO",
+                event_name="Eruption  Krakatau",
+                severity=0.0,
+                severity_text=None,
+                severity_unit=None,
+            ),
+        )
+
+        assert len(rows) == 1
+        assert rows[0].event_category == "volcano"
+
     def test_earthquake_mapping(self, spark_session):
         (row,) = _convert(
             spark_session,

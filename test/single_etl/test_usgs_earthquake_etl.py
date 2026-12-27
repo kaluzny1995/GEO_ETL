@@ -6,7 +6,7 @@ from pyspark.sql.types import StructField, StructType
 
 from model.etl.usgs_earthquake_etl import UsgsEarthquakeEtl
 from model.plain.usgs_earthquake import UsgsEarthquake
-from single_etl.usgs_earthquake_etl import UsgsEarthquakeEtlScript
+from single_etl.usgs_earthquake_etl import UsgsEarthquakeEtlScript, _magnitude
 from utils.schema_converter import pydantic_to_spark_schema
 
 _SCRIPT = UsgsEarthquakeEtlScript()
@@ -18,7 +18,7 @@ def _source_row(**overrides):
         "latitude": 33.704166666667,
         "longitude": -116.80866666667,
         "depth": 15.95,
-        "mag": 0.52,
+        "mag": 4.5,
         "mag_type": "ml",
         "nst": 15,
         "gap": 149,
@@ -55,6 +55,11 @@ def _convert(spark, *rows):
     return _SCRIPT._convert(_source_df(spark, *rows)).collect()
 
 
+def _standardized_magnitude(spark, *rows):
+    value, unit = _magnitude()
+    return _source_df(spark, *rows).select(value.alias("metric_value"), unit.alias("metric_unit")).collect()
+
+
 class TestConvert:
     def test_column_order_matches_the_model(self, spark_session):
         df = _SCRIPT._convert(_source_df(spark_session, _source_row()))
@@ -75,7 +80,7 @@ class TestConvert:
         assert row.state_province == "CI"
         assert row.place_location == "9 km WSW of Idyllwild, CA"
         assert row.metric_name == "magnitude"
-        assert row.metric_value == pytest.approx(1.3534)  # 0.67 * (0.52 + 1.5), 0.52 being below 4.0
+        assert row.metric_value == pytest.approx(4.5)
         assert row.metric_unit == "Mw"
         assert row.danger_rating == "no_rating"
         assert row.other_metrics == '{"depth":15.95,"depth_unit":"km","nst":15,"nst_unit":"stations"}'
@@ -103,10 +108,32 @@ class TestConvert:
         self, spark_session, mag_type, mag, expected_value, expected_unit
     ):
         """Every reported scale lands on ``Mw``, converted where USGS published a rule."""
-        (row,) = _convert(spark_session, _source_row(mag_type=mag_type, mag=mag))
+        (row,) = _standardized_magnitude(spark_session, _source_row(mag_type=mag_type, mag=mag))
 
         assert row.metric_unit == expected_unit
         assert row.metric_value == pytest.approx(expected_value)
+
+    @pytest.mark.parametrize(
+        ("mag", "mag_type", "kept"),
+        [
+            pytest.param(3.99, "mw", False, id="below-4"),
+            pytest.param(4.0, "mw", True, id="at-4"),
+            pytest.param(4.01, "mw", True, id="above-4"),
+            pytest.param(4.5, "ml", True, id="ml-above-4"),
+            pytest.param(3.99, "ml", False, id="ml-below-4-converted"),
+            pytest.param(3.9, "mb", False, id="mb-below-4"),
+            pytest.param(4.0, "md", True, id="md-at-4"),
+            pytest.param(3.9, "mb_lg", False, id="mb-lg-below-4"),
+            pytest.param(0.12, "mh", False, id="mh-below-4"),
+            pytest.param(0.0, "mun", False, id="mun-zero"),
+            pytest.param(None, "mw", False, id="missing-magnitude"),
+        ],
+    )
+    def test_earthquakes_below_the_minimum_magnitude_are_filtered_out(self, spark_session, mag, mag_type, kept):
+        """Rows below the configured threshold never reach the ETL table."""
+        rows = _convert(spark_session, _source_row(mag=mag, mag_type=mag_type))
+
+        assert bool(rows) is kept
 
     @pytest.mark.parametrize(
         "place",
@@ -205,13 +232,12 @@ class TestConvert:
     @pytest.mark.parametrize(
         ("mag", "expected_value", "expected_unit"),
         [
-            (0.52, 1.3534, "Mw"),  # below the ML threshold of 4.0
+            (0.52, 1.3534, "Mw"),  # standardized before threshold filtering
             (None, 0.0, "Mw"),  # a missing magnitude counts as 0 and is not scaled into 1.005
         ],
     )
     def test_metric_value_is_the_magnitude(self, spark_session, mag, expected_value, expected_unit):
-        (row,) = _convert(spark_session, _source_row(mag=mag))
+        (row,) = _standardized_magnitude(spark_session, _source_row(mag=mag))
 
-        assert row.metric_name == "magnitude"
         assert row.metric_value == pytest.approx(expected_value)
         assert row.metric_unit == expected_unit

@@ -66,9 +66,9 @@ python run_etl.py VIEW metrics_drought_vw
 
 ## metrics_earthquake_vw
 
-`views/metrics_earthquake_vw.py` (`datasets.view.metrics_earthquake_vw`): the earthquake twin of the avalanche view — same query shape, filtered to `event_category = 'earthquake'` over `geo.union_etl`. Unlike drought, its `other_metrics` explosion is fully active: USGS rows carry numeric `depth` / `km` and `nst` / `stations` entries there (NULL `other_metrics` on ~1.5k rows contribute only their own metric). The rare magnitude scales `mh`, `Mi`, `mun` and `ms_vx` (1-14 records each) are excluded from both branches via `metric_unit NOT IN (...)` — only `Mw` remains.
+`views/metrics_earthquake_vw.py` (`datasets.view.metrics_earthquake_vw`): the earthquake twin of the avalanche view — same query shape, filtered to `event_category = 'earthquake'` over `geo.union_etl`. Unlike drought, its `other_metrics` explosion is fully active: USGS rows carry numeric `depth` / `km` and `nst` / `stations` entries there (rows without them contribute only their own metric if present). The source ETL scripts filter out earthquakes below **4 Mw** at the ETL-table level (`usgs_earthquake_etl` / `gdacs_event_etl`), so only magnitude 4 Mw and above reach this view. The rare magnitude scales `mh`, `Mi`, `mun` and `ms_vx` are excluded from both branches via `metric_unit NOT IN (...)` — only `Mw` remains.
 
-Live shape: 47,698 rows — 16,877 `magnitude` / `Mw` plus 15,411 `depth` / `km` and 15,410 `nst` / `stations` from the explosion; every row measured, every unit populated.
+Live shape: 11,741 rows — 6,027 `magnitude` / `Mw` plus 2,857 `depth` / `km` and 2,857 `nst` / `stations` from the explosion; every row measured, every unit populated.
 
 ```bash
 python run_etl.py VIEW metrics_earthquake_vw

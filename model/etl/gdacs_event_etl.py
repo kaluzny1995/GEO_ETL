@@ -32,7 +32,8 @@ class GdacsEventEtl(EventEtl):
       (WF/DR); ``metric_value`` — ``severity``, keeping the ``0`` ("not
       defined" everywhere FL and VO report one) as ``0`` rather than
       ``NULL``; ``metric_unit`` — ``severity_unit`` (``M``, ``km/h``, ``ha``,
-      ``km2``), ``NULL`` when blank.
+      ``km2``), ``NULL`` when blank. Earthquake rows below the configured
+      ``min_earthquake_magnitude`` (4.0 Mw) are dropped from the table.
     * ``danger_rating`` — ``alert_level`` (``Green`` / ``Orange`` / ``Red``)
       mapped onto the shared scale (``no_rating`` / ``medium`` / ``high``);
       ``no_rating`` also when the row carries no alert level the map knows.

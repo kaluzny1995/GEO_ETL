@@ -112,6 +112,7 @@
           "longitude",
           "event_start"
         ],
+        "min_earthquake_magnitude": 4.0,
         "category_map": {
           "EQ": "earthquake",
           "TC": "storm",
@@ -431,6 +432,7 @@
         ],
         "event_category": "earthquake",
         "metric_name": "magnitude",
+        "min_magnitude": 4.0,
         "unit_km": "km",
         "unit_stations": "stations",
         "event_name_prefix": "Earthquake - ",

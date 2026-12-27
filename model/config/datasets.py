@@ -96,8 +96,14 @@ class EonetEventEtlConfig(SingleEtlDatasetConfig):
 
 
 class GdacsEventEtlConfig(DangerRatedEtlConfig):
-    """Constants for ``single_etl/gdacs_event_etl.py``."""
+    """Constants for ``single_etl/gdacs_event_etl.py``.
 
+    Attributes:
+        min_earthquake_magnitude: Minimum earthquake magnitude (Mw) kept in the
+            ETL table; lower-magnitude earthquake rows are dropped.
+    """
+
+    min_earthquake_magnitude: float
     category_map: dict[str, str]
     country_code_map: dict[str, str]
 
@@ -142,10 +148,16 @@ class OpenMeteoFloodEtlConfig(DangerRatedEtlConfig):
 
 
 class UsgsEarthquakeEtlConfig(SingleEtlDatasetConfig):
-    """Constants for ``single_etl/usgs_earthquake_etl.py``."""
+    """Constants for ``single_etl/usgs_earthquake_etl.py``.
+
+    Attributes:
+        min_magnitude: Minimum earthquake magnitude (Mw) kept in the ETL table;
+            lower-magnitude earthquake rows are dropped.
+    """
 
     event_category: str
     metric_name: str
+    min_magnitude: float
     unit_km: str
     unit_stations: str
     event_name_prefix: str
