@@ -239,6 +239,16 @@ class TestProjectConfig:
             "usgs_volcano_etl",
         ]
 
+    def test_project_canada_greenland_whitelist(self):
+        ca = load_dataset("/x/phenomenons_ca_vw.py", "view", ViewDatasetConfig)
+        cs_amer = load_dataset("/x/phenomenons_cs_amer_vw.py", "view", ViewDatasetConfig)
+
+        assert ca.country_codes == ["CA", "GL"]
+        assert "WHERE country_code IN ('CA','GL')" in ca.query
+        assert "GL" not in cs_amer.country_codes
+        assert "GL" not in cs_amer.query
+        assert len(cs_amer.country_codes) == 54
+
     def test_project_config_sections_load(self):
         for key, cfg in {
             "avalanche_org_upload": UploadDatasetConfig,

@@ -2,19 +2,20 @@
 
 Third twin of :mod:`views.phenomenons_us_vw` — the exact same denormalized,
 one-row-per-snapshot display query for **map visualization in Looker
-Studio**, filtered to the Americas **without** the United States and Canada:
-``country_code IN (<ISO 3166-1 alpha-2 list>)``.
+Studio**, filtered to the Americas **without** the United States, Canada
+and Greenland: ``country_code IN (<ISO 3166-1 alpha-2 list>)``.
 
 The whitelist is every American country/territory code (UN M49 Northern +
-Central + South America and the Caribbean) minus ``US`` and ``CA`` — a bare
-``NOT IN ('US','CA')`` would wrongly pull in Europe, Africa, Asia and
-Oceania:
+Central + South America and the Caribbean) minus ``US``, ``CA`` and ``GL``
+(Greenland belongs to the Canada & Greenland view, ``phenomenons_ca_vw``) —
+a bare ``NOT IN ('US','CA','GL')`` would wrongly pull in Europe, Africa,
+Asia and Oceania:
 
-``AG AI AR AW BB BL BM BO BQ BR BS BV BZ CL CO CR CU CW DM DO EC FK GD GF GL
+``AG AI AR AW BB BL BM BO BQ BR BS BV BZ CL CO CR CU CW DM DO EC FK GD GF
 GP GS GT GY HN HT JM KN KY LC MF MQ MS MX NI PA PE PM PR PY SR SV SX TC TT
 UY VC VE VG VI``
 
-Audited against the UN M49 Americas set (55 codes incl. ``BM``, ``BV``,
+Audited against the UN M49 Americas set (54 codes incl. ``BM``, ``BV``,
 ``GS``, ``KY``, ``SV`` — some with no records yet, kept proactively).
 
 Everything else — ``initcap`` categories, the ``event_ndesc`` formula,
@@ -39,7 +40,7 @@ from views.view_script import ViewScript
 
 _cfg = load_dataset(__file__, "view", ViewDatasetConfig)
 
-#: ISO 3166-1 alpha-2 codes from ``config.json`` — the Americas (minus US/CA) accepted by the view.
+#: ISO 3166-1 alpha-2 codes from ``config.json`` — the Americas (minus US/CA/GL) accepted by the view.
 COUNTRY_CODES: tuple[str, ...] = tuple(_cfg.country_codes)
 
 

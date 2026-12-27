@@ -37,9 +37,9 @@ python run_etl.py VIEW phenomenons_us_vw
 
 ## phenomenons_ca_vw
 
-`views/phenomenons_ca_vw.py` (`datasets.view.phenomenons_ca_vw`): the Canada twin — the **identical** display query as [`phenomenons_us_vw`](#phenomenons_us_vw) (same 15 columns and reshapes) with `WHERE country_code = 'CA'`. A test pins that invariant: swapping `US` → `CA` in the US query must produce the CA query exactly.
+`views/phenomenons_ca_vw.py` (`datasets.view.phenomenons_ca_vw`): the Canada & Greenland twin — the **identical** display query as [`phenomenons_us_vw`](#phenomenons_us_vw) (same 15 columns and reshapes) with the whitelist `WHERE country_code IN ('CA','GL')`. The historical `ca` key/view name is kept for compatibility while the map is presented as **Canada & Greenland**. The whitelist is `datasets.view.phenomenons_ca_vw.country_codes` in `config.json`, exported as `COUNTRY_CODES`; tests pin the query `SELECT` and whitelist against the US view's, `COUNTRY_CODES == ('CA','GL')` and `GL` absent from `phenomenons_cs_amer_vw`.
 
-Live shape: 809 rows (flood 737, earthquake 69, storm 2, fire 1).
+Live shape: 809 Canadian rows (flood 737, earthquake 69, storm 2, fire 1); Greenland is kept proactively for future data.
 
 ```bash
 python run_etl.py VIEW phenomenons_ca_vw
@@ -47,15 +47,15 @@ python run_etl.py VIEW phenomenons_ca_vw
 
 ## phenomenons_cs_amer_vw
 
-`views/phenomenons_cs_amer_vw.py` (`datasets.view.phenomenons_cs_amer_vw`): the third map twin — **byte-identical** `SELECT` to [`phenomenons_us_vw`](#phenomenons_us_vw), filtered to **both Americas without the United States and Canada**:
+`views/phenomenons_cs_amer_vw.py` (`datasets.view.phenomenons_cs_amer_vw`): the third map twin — **byte-identical** `SELECT` to [`phenomenons_us_vw`](#phenomenons_us_vw), filtered to **both Americas without the United States, Canada and Greenland** (Greenland belongs to [`phenomenons_ca_vw`](#phenomenons_ca_vw)):
 
 ```sql
 WHERE country_code IN ('AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BV','BZ','CL','CO','CR','CU','CW',
-                       'DM','DO','EC','FK','GD','GF','GL','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF',
+                       'DM','DO','EC','FK','GD','GF','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF',
                        'MQ','MS','MX','NI','PA','PE','PM','PR','PY','SR','SV','SX','TC','TT','UY','VC','VE','VG','VI')
 ```
 
-55 codes: every ISO 3166-1 alpha-2 code of the Americas (UN M49 Northern + Central + South America and the Caribbean — countries *and* territories, since GDACS/seismic catalogs assign them) minus `US`/`CA`. Audited against the UN M49 Americas set (region `019`): the audit found and added `BM`, `BV`, `GS`, `KY`, `SV` — the last two carry records (8 + 3 rows), the rest are kept proactively for future data. A bare `NOT IN ('US','CA')` would wrongly include Europe, Africa, Asia and Oceania. The whitelist is `datasets.view.phenomenons_cs_amer_vw.country_codes` in `config.json`, exported as `COUNTRY_CODES` by the script; tests pin the query `SELECT` == the US view's, the whitelist == `COUNTRY_CODES`, `US`/`CA`/`ZZ` absent and the five audited codes present.
+54 codes: every ISO 3166-1 alpha-2 code of the Americas (UN M49 Northern + Central + South America and the Caribbean — countries *and* territories, since GDACS/seismic catalogs assign them) minus `US`/`CA`/`GL`. Audited against the UN M49 Americas set (region `019`): the audit found and added `BM`, `BV`, `GS`, `KY`, `SV` — the last two carry records (8 + 3 rows), the rest are kept proactively for future data. A bare `NOT IN ('US','CA','GL')` would wrongly include Europe, Africa, Asia and Oceania. The whitelist is `datasets.view.phenomenons_cs_amer_vw.country_codes` in `config.json`, exported as `COUNTRY_CODES` by the script; tests pin the query `SELECT` == the US view's, the whitelist == `COUNTRY_CODES`, `US`/`CA`/`GL`/`ZZ` absent and the five audited codes present.
 
 Live shape: 4,506 rows across 29 country codes (largest: BR, MX, CO, AR, PA).
 

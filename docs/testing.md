@@ -75,9 +75,9 @@ parametrize.
 | `test/views/test_metrics_observed_vw.py` | shared observed-metric view (union_etl source, eight-category coverage, `other_metrics` explosion, `FALSE AS is_predicted`, earthquake/flood filters, registry entry) |
 | `test/views/test_metrics_views.py` | All eight metrics view scripts parametrized by category (observed + predicted union, source/target/query from config, `_vw` suffix, category filter, `file_date` cast, shared registry entry) |
 | `test/views/test_phenomenons_us_vw.py` | phenomenons_us_vw Looker Studio map view (US filter, capitalized categories, `event_ndesc` formula, `danger_rating` passthrough, `other_metrics` text format, date coalescing, registry entry) |
-| `test/views/test_phenomenons_ca_vw.py` | phenomenons_ca_vw Canada twin (CA filter, US-query equality beyond the country code, shared display shape, registry entry) |
-| `test/views/test_country_whitelists.py` | Parametrized common contract for the five regional phenomenon views (config-driven `country_codes`, query whitelist match, ordering/uniqueness, US display shape, registry entry) |
-| `test/views/test_phenomenons_cs_amer_vw.py` | phenomenons_cs_amer_vw Americas twin — region-specific invariants (audit catch `BM BV GS KY SV`, US/CA/ZZ exclusion); common contract in `test_country_whitelists.py` |
+| `test/views/test_phenomenons_ca_vw.py` | phenomenons_ca_vw Canada & Greenland twin (CA/GL whitelist, US-query equality beyond the country filter, shared display shape, registry entry) |
+| `test/views/test_country_whitelists.py` | Parametrized common contract for the six regional phenomenon views (config-driven `country_codes`, query whitelist match, ordering/uniqueness, US display shape, registry entry) |
+| `test/views/test_phenomenons_cs_amer_vw.py` | phenomenons_cs_amer_vw Americas twin — region-specific invariants (audit catch `BM BV GS KY SV`, US/CA/GL/ZZ exclusion); common contract in `test_country_whitelists.py` |
 | `test/views/test_phenomenons_ru_vw.py` | phenomenons_ru_vw Russia twin (RU filter, US-query equality beyond the country code, shared display shape, registry entry) |
 | `test/views/test_phenomenons_europe_vw.py` | phenomenons_europe_vw Europe twin — region-specific exclusion of RU and the M49 Western Asia edge cases; common contract in `test_country_whitelists.py` |
 | `test/views/test_phenomenons_asia_vw.py` | phenomenons_asia_vw Asia twin — region-specific edge-case inclusion and disjointness from Europe; common contract in `test_country_whitelists.py` |

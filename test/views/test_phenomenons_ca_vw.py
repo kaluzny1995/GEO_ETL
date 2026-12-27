@@ -1,6 +1,6 @@
-"""The ``phenomenons_ca_vw`` script — the Canada twin of phenomenons_us_vw."""
+"""The ``phenomenons_ca_vw`` script — the Canada & Greenland twin of phenomenons_us_vw."""
 
-from views.phenomenons_ca_vw import PhenomenonsCaVwScript, _cfg
+from views.phenomenons_ca_vw import COUNTRY_CODES, PhenomenonsCaVwScript, _cfg
 from views.phenomenons_us_vw import PhenomenonsUsVwScript
 
 
@@ -19,15 +19,24 @@ def test_query_comes_from_the_config():
     assert _cfg.query == PhenomenonsCaVwScript.QUERY
 
 
-def test_query_is_limited_to_canada_rows():
+def test_whitelist_is_canada_and_greenland():
+    assert COUNTRY_CODES == ("CA", "GL")
+    assert tuple(_cfg.country_codes) == COUNTRY_CODES
+
+
+def test_query_is_limited_to_canada_and_greenland_rows():
     query = PhenomenonsCaVwScript.QUERY
 
     assert "FROM geo.union_etl" in query
-    assert "WHERE country_code = 'CA'" in query
+    assert "WHERE country_code IN ('CA','GL')" in query
+    assert "WHERE country_code = 'CA'" not in query
 
 
-def test_query_differs_from_the_us_view_only_in_the_country_code():
-    swapped = PhenomenonsUsVwScript.QUERY.replace("country_code = 'US'", "country_code = 'CA'")
+def test_query_differs_from_the_us_view_only_in_the_country_filter():
+    swapped = PhenomenonsUsVwScript.QUERY.replace(
+        "WHERE country_code = 'US'",
+        "WHERE country_code IN ('CA','GL')",
+    )
 
     assert swapped == PhenomenonsCaVwScript.QUERY
 

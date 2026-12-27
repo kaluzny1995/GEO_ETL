@@ -8,6 +8,7 @@ from views import (
     phenomenons_africa_vw,
     phenomenons_asia_vw,
     phenomenons_aus_oc_vw,
+    phenomenons_ca_vw,
     phenomenons_cs_amer_vw,
     phenomenons_europe_vw,
 )
@@ -27,10 +28,19 @@ class Case:
 CASES = [
     pytest.param(
         Case(
+            phenomenons_ca_vw.PhenomenonsCaVwScript,
+            phenomenons_ca_vw._cfg,
+            phenomenons_ca_vw.COUNTRY_CODES,
+            2,
+        ),
+        id="ca",
+    ),
+    pytest.param(
+        Case(
             phenomenons_cs_amer_vw.PhenomenonsCsAmerVwScript,
             phenomenons_cs_amer_vw._cfg,
             phenomenons_cs_amer_vw.COUNTRY_CODES,
-            55,
+            54,
         ),
         id="cs_amer",
     ),

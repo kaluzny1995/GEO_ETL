@@ -83,8 +83,8 @@ GEO_ETL/
 │   ├── metrics_storm_vw.py            # observed + predicted storm rows -> geo.metrics_storm_vw
 │   ├── metrics_volcano_vw.py          # observed + predicted volcano rows -> geo.metrics_volcano_vw
 │   ├── phenomenons_us_vw.py           # geo.union_etl (US rows) -> geo.phenomenons_us_vw (Looker map view)
-│   ├── phenomenons_ca_vw.py           # geo.union_etl (Canada rows) -> geo.phenomenons_ca_vw (Looker map view)
-│   ├── phenomenons_cs_amer_vw.py      # geo.union_etl (Americas minus US/CA) -> geo.phenomenons_cs_amer_vw (Looker map view)
+│   ├── phenomenons_ca_vw.py           # geo.union_etl (Canada & Greenland rows) -> geo.phenomenons_ca_vw (Looker map view)
+│   ├── phenomenons_cs_amer_vw.py      # geo.union_etl (Americas minus US/CA/GL) -> geo.phenomenons_cs_amer_vw (Looker map view)
 │   ├── phenomenons_ru_vw.py           # geo.union_etl (Russia rows) -> geo.phenomenons_ru_vw (Looker map view)
 │   ├── phenomenons_europe_vw.py       # geo.union_etl (M49 Europe minus RU) -> geo.phenomenons_europe_vw (Looker map view)
 │   ├── phenomenons_asia_vw.py         # geo.union_etl (M49 Asia minus RU) -> geo.phenomenons_asia_vw (Looker map view)
@@ -217,8 +217,8 @@ GEO_ETL/
     │   ├── test_metrics_observed_vw.py   # Shared observed-metric view over geo.union_etl
     │   ├── test_metrics_views.py         # All eight metrics views, parametrized by category
     │   ├── test_phenomenons_us_vw.py     # US Looker Studio map view (denormalized)
-    │   ├── test_phenomenons_ca_vw.py     # Canada twin (query equality beyond country code)
-    │   ├── test_phenomenons_cs_amer_vw.py  # Americas twin (ISO whitelist minus US/CA)
+    │   ├── test_phenomenons_ca_vw.py     # Canada & Greenland twin (CA/GL whitelist, query equality beyond country filter)
+    │   ├── test_phenomenons_cs_amer_vw.py  # Americas twin (ISO whitelist minus US/CA/GL)
     │   ├── test_phenomenons_ru_vw.py     # Russia twin (denormalized)
     │   ├── test_phenomenons_europe_vw.py  # Europe twin (M49 whitelist minus RU)
     │   ├── test_phenomenons_asia_vw.py   # Asia twin (M49 whitelist minus RU, Europe's complement)

@@ -748,7 +748,11 @@
       "phenomenons_ca_vw": {
         "source_table": "union_etl",
         "target_view": "phenomenons_ca_vw",
-        "query": "SELECT initcap(event_category) AS event_category, initcap(event_subcategory) AS event_subcategory, COALESCE(event_name, initcap(event_category)) || CASE WHEN event_description IS NOT NULL THEN E':\\n\\n' || event_description ELSE '' END AS event_ndesc, latitude, longitude, country_code, state_province, place_location, danger_rating, metric_name, metric_value, metric_unit, (SELECT string_agg(e.key || ': ' || (e.value #>> '{}') || CASE WHEN NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit') IS NOT NULL THEN ' (' || (NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit')) || ')' ELSE '' END, '; ' ORDER BY e.key) FROM jsonb_each(NULLIF(a.other_metrics, '')::jsonb) AS e(key, value) WHERE e.key NOT LIKE '%\\_unit') AS other_metrics, COALESCE(event_start, file_date::timestamp) AS event_start_date, event_end AS event_end_date FROM geo.union_etl AS a WHERE country_code = 'CA'"
+        "country_codes": [
+          "CA",
+          "GL"
+        ],
+        "query": "SELECT initcap(event_category) AS event_category, initcap(event_subcategory) AS event_subcategory, COALESCE(event_name, initcap(event_category)) || CASE WHEN event_description IS NOT NULL THEN E':\\n\\n' || event_description ELSE '' END AS event_ndesc, latitude, longitude, country_code, state_province, place_location, danger_rating, metric_name, metric_value, metric_unit, (SELECT string_agg(e.key || ': ' || (e.value #>> '{}') || CASE WHEN NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit') IS NOT NULL THEN ' (' || (NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit')) || ')' ELSE '' END, '; ' ORDER BY e.key) FROM jsonb_each(NULLIF(a.other_metrics, '')::jsonb) AS e(key, value) WHERE e.key NOT LIKE '%\\_unit') AS other_metrics, COALESCE(event_start, file_date::timestamp) AS event_start_date, event_end AS event_end_date FROM geo.union_etl AS a WHERE country_code IN ('CA','GL')"
       },
       "phenomenons_cs_amer_vw": {
         "source_table": "union_etl",
@@ -778,7 +782,6 @@
           "FK",
           "GD",
           "GF",
-          "GL",
           "GP",
           "GS",
           "GT",
@@ -810,7 +813,7 @@
           "VG",
           "VI"
         ],
-        "query": "SELECT initcap(event_category) AS event_category, initcap(event_subcategory) AS event_subcategory, COALESCE(event_name, initcap(event_category)) || CASE WHEN event_description IS NOT NULL THEN E':\\n\\n' || event_description ELSE '' END AS event_ndesc, latitude, longitude, country_code, state_province, place_location, danger_rating, metric_name, metric_value, metric_unit, (SELECT string_agg(e.key || ': ' || (e.value #>> '{}') || CASE WHEN NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit') IS NOT NULL THEN ' (' || (NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit')) || ')' ELSE '' END, '; ' ORDER BY e.key) FROM jsonb_each(NULLIF(a.other_metrics, '')::jsonb) AS e(key, value) WHERE e.key NOT LIKE '%\\_unit') AS other_metrics, COALESCE(event_start, file_date::timestamp) AS event_start_date, event_end AS event_end_date FROM geo.union_etl AS a WHERE country_code IN ('AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BV','BZ','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GL','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PR','PY','SR','SV','SX','TC','TT','UY','VC','VE','VG','VI')"
+        "query": "SELECT initcap(event_category) AS event_category, initcap(event_subcategory) AS event_subcategory, COALESCE(event_name, initcap(event_category)) || CASE WHEN event_description IS NOT NULL THEN E':\\n\\n' || event_description ELSE '' END AS event_ndesc, latitude, longitude, country_code, state_province, place_location, danger_rating, metric_name, metric_value, metric_unit, (SELECT string_agg(e.key || ': ' || (e.value #>> '{}') || CASE WHEN NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit') IS NOT NULL THEN ' (' || (NULLIF(a.other_metrics, '')::jsonb ->> (e.key || '_unit')) || ')' ELSE '' END, '; ' ORDER BY e.key) FROM jsonb_each(NULLIF(a.other_metrics, '')::jsonb) AS e(key, value) WHERE e.key NOT LIKE '%\\_unit') AS other_metrics, COALESCE(event_start, file_date::timestamp) AS event_start_date, event_end AS event_end_date FROM geo.union_etl AS a WHERE country_code IN ('AG','AI','AR','AW','BB','BL','BM','BO','BQ','BR','BS','BV','BZ','CL','CO','CR','CU','CW','DM','DO','EC','FK','GD','GF','GP','GS','GT','GY','HN','HT','JM','KN','KY','LC','MF','MQ','MS','MX','NI','PA','PE','PM','PR','PY','SR','SV','SX','TC','TT','UY','VC','VE','VG','VI')"
       },
       "phenomenons_ru_vw": {
         "source_table": "union_etl",

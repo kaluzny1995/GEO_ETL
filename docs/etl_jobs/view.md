@@ -39,7 +39,7 @@ How the data flows:
 5. No rows → the runner returns `EtlOutcome(loaded=False, …)`; `jobs/view.py` warns with that summary and raises `RuntimeError`, so `run_etl.py` exits with code 1 (same contract as SINGLE_ETL) and **the existing view is not touched**.
 6. Rows → `execute_statement` runs `CREATE OR REPLACE VIEW geo.<target_view> AS <query>` over JDBC. The definition is stored in the database, which recomputes the view on every read — so the view always reflects the current contents of its `*_etl` source.
 
-The query — and, for the five regional phenomenon views, the sorted `country_codes` whitelist — lives entirely in `config.json` (`datasets.view.<script>`, the `ViewDatasetConfig` model) — the script itself is only wiring. The registered views:
+The query — and, for the six regional phenomenon views, the sorted `country_codes` whitelist — lives entirely in `config.json` (`datasets.view.<script>`, the `ViewDatasetConfig` model) — the script itself is only wiring. The registered views:
 
 | Script | Source rows | Target view | Description |
 |--------|-------------|-------------|-------------|
@@ -53,7 +53,7 @@ The query — and, for the five regional phenomenon views, the sorted `country_c
 | `metrics_storm_vw` | observed `storm` rows + predicted dates | `geo.metrics_storm_vw` | [metrics view](view/metrics-views.md#metrics_storm_vw) |
 | `metrics_volcano_vw` | observed `volcano` rows + predicted dates | `geo.metrics_volcano_vw` | [metrics view](view/metrics-views.md#metrics_volcano_vw) |
 | `phenomenons_us_vw` | `country_code = 'US'` | `geo.phenomenons_us_vw` | [map view](view/phenomenon-views.md#phenomenons_us_vw) |
-| `phenomenons_ca_vw` | `country_code = 'CA'` | `geo.phenomenons_ca_vw` | [map view](view/phenomenon-views.md#phenomenons_ca_vw) |
+| `phenomenons_ca_vw` | `country_code IN ('CA','GL')` | `geo.phenomenons_ca_vw` | [map view](view/phenomenon-views.md#phenomenons_ca_vw) |
 | `phenomenons_cs_amer_vw` | `country_code IN (<Americas ISO list>)` | `geo.phenomenons_cs_amer_vw` | [map view](view/phenomenon-views.md#phenomenons_cs_amer_vw) |
 | `phenomenons_ru_vw` | `country_code = 'RU'` | `geo.phenomenons_ru_vw` | [map view](view/phenomenon-views.md#phenomenons_ru_vw) |
 | `phenomenons_europe_vw` | `country_code IN (<Europe ISO list>)` | `geo.phenomenons_europe_vw` | [map view](view/phenomenon-views.md#phenomenons_europe_vw) |
@@ -62,7 +62,7 @@ The query — and, for the five regional phenomenon views, the sorted `country_c
 | `phenomenons_aus_oc_vw` | `country_code IN (<Oceania ISO list>)` | `geo.phenomenons_aus_oc_vw` | [map view](view/phenomenon-views.md#phenomenons_aus_oc_vw) |
 | `phenomenons_waters_vw` | `ZZ ∪ sea_lake_ice ∪ maritime keywords` | `geo.phenomenons_waters_vw` | [map view](view/phenomenon-views.md#phenomenons_waters_vw) |
 
-The five regional `phenomenons_*_vw` entries carry a sorted `country_codes` whitelist; the script exposes it as `COUNTRY_CODES` and the query must use the same list. `ViewDatasetConfig` rejects duplicates, unsorted codes and non-ISO codes when the script is imported.
+The six regional `phenomenons_*_vw` entries carry a sorted `country_codes` whitelist; the script exposes it as `COUNTRY_CODES` and the query must use the same list. `ViewDatasetConfig` rejects duplicates, unsorted codes and non-ISO codes when the script is imported.
 
 `metrics_observed_vw` extracts every observed metric from `geo.union_etl`; each of the eight `metrics_*_vw` views then unions its category's observed rows with the predicted rows from `geo.prediction_etl`. The denormalized per-country/region map views read `geo.union_etl` directly — see [Metrics views](view/metrics-views.md) and [Phenomenon views](view/phenomenon-views.md).
 
